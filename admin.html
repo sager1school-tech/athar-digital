@@ -5,7 +5,7 @@
 <title>إدارة الطلبات | أثر رقمي</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
-</head>
+<style>body{background:#eef5f5;color:#163e4a}#panel{margin-top:24px}#requests{display:grid;gap:14px}.request-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:16px 0}.request-toolbar strong{background:#f4e6c7;padding:10px 18px;border-radius:12px}.request-toolbar select{font:inherit;padding:8px 16px;border:1px solid #a5c2c7;border-radius:8px;background:white}.request-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center;background:white;border:1px solid #b6cdd0;border-radius:14px;padding:20px;overflow-wrap:anywhere}.request-card h3{color:#155c69;margin:0 0 8px;font-size:20px}.request-card p{margin:0 0 10px}.request-card small{color:#526a70}.request-actions{display:grid;gap:12px;justify-items:center}.request-status{background:#e2eef7;color:#18517a;padding:5px 20px;border-radius:24px}.request-controls{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.request-action{font:inherit;font-weight:700;padding:8px 12px;border:1px solid #287888;border-radius:8px;background:#edf7f7;color:#165b66;cursor:pointer}.request-action[data-status="معتذر عنه"]{color:#a32c2c;border-color:#c97b7b;background:#fff2f2}.request-action[data-status="قيد الدراسة"]{color:#815700;border-color:#d4af65;background:#fff6df}.request-action[data-status="مكتمل"]{color:#22613a;border-color:#72a886;background:#edf8ef}@media(max-width:700px){.request-card{grid-template-columns:1fr;gap:12px;padding:15px}.request-actions{justify-items:start}.request-controls{justify-content:start}}</style></head>
 <body><header class="site-header"><div class="container header-inner"><a class="brand" href="index.html"><img class="school-brand" src="assets/school-logo.png" alt="شعار المدرسة">أثر رقمي</a><a href="index.html">العودة للرئيسية</a></div></header>
 <main class="section container"><h1>إدارة الطلبات</h1>
 <form id="login" class="idea-form">
@@ -14,4 +14,4 @@
 <button class="btn btn-navy">دخول الإدارة</button></form>
 <p id="notice" role="status"></p><section id="panel" hidden>
 <button class="btn btn-outline" id="logout">خروج</button><h2>الطلبات المستلمة</h2><div id="requests"></div></section></main>
-<script src="api.js"></script><script src="admin.js?v=pin4"></script></body></html>
+<script src="api.js"></script><script src="admin.js?v=requests20"></script></body></html>

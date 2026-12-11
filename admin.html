@@ -9,9 +9,9 @@
 <body><header class="site-header"><div class="container header-inner"><a class="brand" href="index.html"><img class="school-brand" src="assets/school-logo.png" alt="شعار المدرسة">أثر رقمي</a><a href="index.html">العودة للرئيسية</a></div></header>
 <main class="section container"><h1>إدارة الطلبات</h1>
 <form id="login" class="idea-form">
-<label>البريد الإداري<input name="email" type="email" autocomplete="username" required></label>
-<label>كلمة المرور<input name="password" type="password" autocomplete="current-password" required></label>
+<label id="pin-label">الرقم السرّي<input name="pin" type="password" inputmode="numeric" autocomplete="current-password" minlength="8" maxlength="16" required></label>
+<label id="confirm-label" hidden>أعيدي كتابة الرقم<input name="confirm" type="password" inputmode="numeric" autocomplete="new-password" disabled></label>
 <button class="btn btn-navy">دخول الإدارة</button></form>
 <p id="notice" role="status"></p><section id="panel" hidden>
 <button class="btn btn-outline" id="logout">خروج</button><h2>الطلبات المستلمة</h2><div id="requests"></div></section></main>
-<script src="api.js"></script><script src="admin.js"></script></body></html>
+<script src="api.js"></script><script src="admin.js?v=pin1"></script></body></html>

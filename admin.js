@@ -60,13 +60,13 @@ function digits(value) {
 }
 if (setupKey) {
   history.replaceState(null, '', location.pathname + location.search);
-  notice.textContent = 'اختاري رقمًا سرّيًا من ٨ إلى ١٦ خانة.';
+  notice.textContent = 'اختاري رقمًا سرّيًا من ٤ خانات.';
 }
 configureForm();
 login.onsubmit = async event => {
   event.preventDefault();
   const pin = digits(pinField.value);
-  if (!/^[0-9]{8,16}$/.test(pin)) { notice.textContent = 'أدخلي من ٨ إلى ١٦ رقمًا.'; return; }
+  if (!/^[0-9]{4}$/.test(pin)) { notice.textContent = 'أدخلي الرقم السرّي من ٤ خانات.'; return; }
   if (setupKey && pin !== digits(confirmField.value)) { notice.textContent = 'الرقمان مختلفان.'; return; }
   button.disabled = true;
   try {

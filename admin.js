@@ -9,36 +9,47 @@ function closePanel() {
   token = undefined;
   clearTimeout(expiry);
   requests.replaceChildren();
+  allRows = [];
   panel.hidden = true;
   login.hidden = false;
 }
+let allRows = [];
+const toolbar = document.createElement('div');
+toolbar.className = 'request-toolbar';
+const count = document.createElement('strong');
+const filter = document.createElement('select');
+filter.setAttribute('aria-label','تصفية الطلبات');
+const statuses = ['جديد','قيد الدراسة','قيد التنفيذ','مكتمل','معتذر عنه'];
+for(const s of ['الكل',...statuses]) filter.add(new Option(s,s));
+toolbar.append(count,filter);
+requests.before(toolbar);
+filter.onchange = refresh;
+function refresh(){
+ count.textContent = 'عدد الطلبات: ' + allRows.length;
+ const rows = allRows.filter(r=>filter.value==='الكل'||r.status===filter.value);
+ requests.replaceChildren(...rows.map(renderRequest));
+ if(!rows.length) requests.textContent='لا توجد طلبات بهذه الحالة.';
+}
 function renderRequest(row) {
-  const card = document.createElement('article');
-  card.className = 'info-card';
-  for (const [tag, value] of [['h3',row.title], ['p',row.description], ['small',row.stage + ' · ' + row.id]]) {
-    const node = document.createElement(tag);
-    node.textContent = value;
-    card.append(node);
-  }
-  const select = document.createElement('select');
-  select.setAttribute('aria-label','حالة الطلب');
-  for (const status of ['جديد','قيد الدراسة','قيد التنفيذ','مكتمل','معتذر عنه']) {
-    select.add(new Option(status,status,false,status === row.status));
-  }
-  const button = document.createElement('button');
-  button.className = 'btn btn-navy';
-  button.textContent = 'حفظ الحالة';
-  button.onclick = async () => {
-    button.disabled = true;
-    try {
-      const updated = await rpc('status', {session_key:token, request_id:row.id, new_status:select.value});
-      if (!updated) throw new Error();
-      notice.textContent = 'حُفظت حالة الطلب.';
-    } catch { notice.textContent = 'تعذر حفظ الحالة.'; }
-    finally { button.disabled = false; }
-  };
-  card.append(select,button);
-  return card;
+ const card=document.createElement('article');card.className='request-card';
+ const details=document.createElement('div');
+ const title=document.createElement('h3');title.textContent=row.title||'فكرة جديدة';details.append(title);
+ if(row.description && row.description.trim()!==String(row.title||'').trim()){const p=document.createElement('p');p.textContent=row.description;details.append(p);}
+ const meta=document.createElement('small');
+ const date=row.created_at?new Date(row.created_at):null;
+ meta.textContent=[row.stage,row.requester_name||row.name||row.submitter_name,date&&!isNaN(date)?date.toLocaleString('ar-SA'):null].filter(Boolean).join(' • ');
+ details.append(meta);
+ const actions=document.createElement('div');actions.className='request-actions';
+ const badge=document.createElement('strong');badge.className='request-status';badge.textContent=row.status||'جديد';actions.append(badge);
+ const controls=document.createElement('div');controls.className='request-controls';
+ for(const status of statuses.filter(s=>s!=='جديد')){
+ const b=document.createElement('button');b.type='button';b.className='request-action';b.dataset.status=status;b.textContent=status;
+ b.onclick=async()=>{if(!confirm('تغيير حالة الطلب إلى '+status+'؟'))return;const buttons=controls.querySelectorAll('button');buttons.forEach(x=>x.disabled=true);
+ try{const updated=await rpc('status',{session_key:token,request_id:row.id,new_status:status});if(!updated)throw new Error();row.status=status;notice.textContent='حُفظت حالة الطلب.';refresh();}
+ catch{notice.textContent='تعذر حفظ الحالة.';}finally{buttons.forEach(x=>x.disabled=false);}};
+ controls.append(b);
+ }
+ actions.append(controls);card.append(details,actions);return card;
 }
 function rpc(action, payload) {
   return atharApi('/rest/v1/rpc/athar_pin_' + action, {method:'POST', body:JSON.stringify(payload)});
@@ -79,7 +90,7 @@ login.onsubmit = async event => {
     configureForm();
     login.reset();
     const rows = await rpc('requests',{session_key:token});
-    requests.replaceChildren(...rows.map(renderRequest));
+    allRows = rows; filter.value = "الكل"; refresh();
     notice.textContent = rows.length ? '' : 'لا توجد طلبات.';
     panel.hidden = false;
     login.hidden = true;

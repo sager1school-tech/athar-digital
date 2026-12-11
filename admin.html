@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>إدارة الطلبات | أثر رقمي</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body><header class="site-header"><div class="container header-inner"><a class="brand" href="index.html"><img class="school-brand" src="assets/school-logo.png" alt="شعار المدرسة">أثر رقمي</a><a href="index.html">العودة للرئيسية</a></div></header>
+<main class="section container"><h1>إدارة الطلبات</h1>
+<form id="login" class="idea-form">
+<label>البريد الإداري<input name="email" type="email" autocomplete="username" required></label>
+<label>كلمة المرور<input name="password" type="password" autocomplete="current-password" required></label>
+<button class="btn btn-navy">دخول الإدارة</button></form>
+<p id="notice" role="status"></p><section id="panel" hidden>
+<button class="btn btn-outline" id="logout">خروج</button><h2>الطلبات المستلمة</h2><div id="requests"></div></section></main>
+<script src="api.js"></script><script src="admin.js"></script></body></html>

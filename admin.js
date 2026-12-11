@@ -22,13 +22,13 @@ filter.setAttribute('aria-label','تصفية الطلبات');
 const statuses = ['جديد','قيد الدراسة','قيد التنفيذ','مكتمل','معتذر عنه'];
 for(const s of ['الكل',...statuses]) filter.add(new Option(s,s));
 toolbar.append(count,filter);
-requests.before(toolbar);
+const stats=document.createElement('div');stats.className='request-stats';requests.before(stats,toolbar);
 filter.onchange = refresh;
 function refresh(){
- count.textContent = 'عدد الطلبات: ' + allRows.length;
+ count.textContent = 'عرض الطلبات'; stats.replaceChildren(...['الإجمالي',...statuses].map(s=>{const b=document.createElement('button');b.type='button';b.className='stat-tile';b.setAttribute('aria-pressed',String(filter.value===(s==='الإجمالي'?'الكل':s)));const n=document.createElement('strong');n.textContent=s==='الإجمالي'?allRows.length:allRows.filter(r=>(r.status||'جديد')===s).length;const label=document.createElement('span');label.textContent=s;b.append(n,label);b.onclick=()=>{filter.value=s==='الإجمالي'?'الكل':s;refresh();};return b;}));
  const rows = allRows.filter(r=>filter.value==='الكل'||r.status===filter.value);
  requests.replaceChildren(...rows.map(renderRequest));
- if(!rows.length) requests.textContent='لا توجد طلبات بهذه الحالة.';
+ if(!rows.length){const empty=document.createElement('div');empty.className='empty-state';empty.textContent=allRows.length?'لا توجد طلبات بهذه الحالة.':'لا توجد طلبات واردة حتى الآن.';requests.append(empty);}
 }
 function renderRequest(row) {
  const card=document.createElement('article');card.className='request-card';
@@ -49,7 +49,7 @@ function renderRequest(row) {
  catch{notice.textContent='تعذر حفظ الحالة.';}finally{buttons.forEach(x=>x.disabled=false);}};
  controls.append(b);
  }
- actions.append(controls);card.append(details,actions);return card;
+ const del=document.createElement('button');del.type='button';del.className='request-action delete-action';del.textContent='حذف الطلب';del.onclick=async()=>{if(!confirm('هل تريدين حذف هذا الطلب نهائيًا؟ لا يمكن التراجع.'))return;controls.querySelectorAll('button').forEach(b=>b.disabled=true);try{if(!await rpc('delete',{session_key:token,request_id:row.id}))throw new Error();allRows=allRows.filter(r=>r.id!==row.id);notice.textContent='تم حذف الطلب.';refresh();}catch{notice.textContent='تعذر حذف الطلب.';controls.querySelectorAll('button').forEach(b=>b.disabled=false);}};controls.append(del);actions.append(controls);card.append(details,actions);return card;
 }
 function rpc(action, payload) {
   return atharApi('/rest/v1/rpc/athar_pin_' + action, {method:'POST', body:JSON.stringify(payload)});
@@ -91,7 +91,7 @@ login.onsubmit = async event => {
     login.reset();
     const rows = await rpc('requests',{session_key:token});
     allRows = rows; filter.value = "الكل"; refresh();
-    notice.textContent = rows.length ? '' : 'لا توجد طلبات.';
+    notice.textContent = '';
     panel.hidden = false;
     login.hidden = true;
     expiry = setTimeout(() => { closePanel(); notice.textContent = 'انتهت الجلسة.'; }, 30*60*1000);

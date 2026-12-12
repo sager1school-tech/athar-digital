@@ -1,0 +1,36 @@
+.dashboard-tools,.panel-heading,.request-toolbar {display:flex;flex-wrap:wrap;gap:8px}
+.dashboard-tools {margin-bottom:14px}
+.request-card,.request-card > *, .stat-tile, #requests, .request-actions {min-width:0}
+.request-card {grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.request-card details {margin-top:8px}
+summary {cursor:pointer;color:#146073;font-weight:700}
+.request-card details p,#summary p {white-space:pre-wrap;overflow-wrap:anywhere}
+#summary {background:white;padding:16px;border:1px solid #b6cdd0;border-radius:12px}
+#feedback {margin:18px 0}
+#report {display:none}
+#login input,.request-toolbar select {font-size:16px}
+.stat-tile {line-height:1.45;padding:8px 2px}
+.stat-tile strong {font-size:22px}
+@media(max-width:800px){
+ .site-header {position:static}
+ .request-card {grid-template-columns:minmax(0,1fr);padding:14px;gap:12px}
+ .request-stats {grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .stat-tile span {font-size:12px}
+ .request-action {padding:7px 9px;font-size:13px;min-height:42px}
+ .request-card h3 {font-size:17px}
+ .dashboard-tools button {flex:1 1 135px}
+ .header-inner {flex-wrap:wrap;height:auto;padding-block:10px;font-size:13px}
+ .request-toolbar select {max-width:100%}
+ .brand {font-size:21px}
+ .school-brand {width:55px}
+}
+@page {size:A4;margin:12mm}
+@media print {
+ body {background:white}
+ body > :not(#report) {display:none!important}
+ #report {display:block;font-size:11pt;overflow-wrap:anywhere}
+ #report img {width:100%}
+ #report article {break-inside:avoid;border-bottom:1px solid #aaa;padding:8px 0}
+ #report p {margin:4px 0;white-space:pre-wrap}
+ #report h2 {font-size:17pt}
+}

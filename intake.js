@@ -27,7 +27,7 @@ form.addEventListener('submit', async event => {
   send.disabled = true;
   receipt ??= crypto.randomUUID();
   try {
-    const id = await atharApi('/rest/v1/rpc/submit_athar_idea', {
+    const id = await atharApi('/rest/v1/rpc/athar_submit', {
       method: 'POST', body: JSON.stringify({ ...Object.fromEntries(new FormData(form)), receipt })
     });
     result.textContent = 'حُفظت فكرتكِ. رقم الطلب: ' + id;

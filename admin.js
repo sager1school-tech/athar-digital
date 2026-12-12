@@ -10,6 +10,9 @@ function closePanel() {
   clearTimeout(expiry);
   requests.replaceChildren();
   allRows = [];
+  feedback.hidden = true;
+  summary.replaceChildren();
+  report.replaceChildren();
   panel.hidden = true;
   login.hidden = false;
 }
@@ -32,13 +35,18 @@ function refresh(){
 }
 function renderRequest(row) {
  const card=document.createElement('article');card.className='request-card';
+ card.id = 'request-' + code(row);
  const details=document.createElement('div');
  const title=document.createElement('h3');title.textContent=row.title||'فكرة جديدة';details.append(title);
- if(row.description && row.description.trim()!==String(row.title||'').trim()){const p=document.createElement('p');p.textContent=row.description;details.append(p);}
- const meta=document.createElement('small');
- const date=row.created_at?new Date(row.created_at):null;
- meta.textContent=[row.stage,row.requester_name||row.name||row.submitter_name,date&&!isNaN(date)?date.toLocaleString('ar-SA'):null].filter(Boolean).join(' • ');
- details.append(meta);
+ const meta = document.createElement('small');
+ meta.textContent = requestLabel(row);
+ const full = document.createElement('details');
+ const toggle = document.createElement('summary');
+ toggle.textContent = 'عرض التفاصيل';
+ const description = document.createElement('p');
+ description.textContent = row.description;
+ full.append(toggle, description);
+ details.append(meta, full);
  const actions=document.createElement('div');actions.className='request-actions';
  const badge=document.createElement('strong');badge.className='request-status';badge.textContent=row.status||'جديد';actions.append(badge);
  const controls=document.createElement('div');controls.className='request-controls';
@@ -49,7 +57,7 @@ function renderRequest(row) {
  catch{notice.textContent='تعذر حفظ الحالة.';}finally{buttons.forEach(x=>x.disabled=false);}};
  controls.append(b);
  }
- const del=document.createElement('button');del.type='button';del.className='request-action delete-action';del.textContent='حذف الطلب';del.onclick=async()=>{if(!confirm('هل تريدين حذف هذا الطلب نهائيًا؟ لا يمكن التراجع.'))return;controls.querySelectorAll('button').forEach(b=>b.disabled=true);try{if(!await rpc('delete',{session_key:token,request_id:row.id}))throw new Error();allRows=allRows.filter(r=>r.id!==row.id);notice.textContent='تم حذف الطلب.';refresh();}catch{notice.textContent='تعذر حذف الطلب.';controls.querySelectorAll('button').forEach(b=>b.disabled=false);}};controls.append(del);actions.append(controls);card.append(details,actions);return card;
+ const del=document.createElement('button');del.type='button';del.className='request-action delete-action';del.textContent='حذف الطلب';del.onclick=async()=>{if(!confirm('حذف الطلب '+code(row)+' نهائيًا؟ لا يمكن التراجع.'))return;controls.querySelectorAll('button').forEach(b=>b.disabled=true);try{if(!await rpc('delete',{session_key:token,request_id:row.id}))throw new Error();allRows=allRows.filter(r=>r.id!==row.id);notice.textContent='تم حذف الطلب.';refresh();}catch{notice.textContent='تعذر حذف الطلب.';controls.querySelectorAll('button').forEach(b=>b.disabled=false);}};controls.append(del);actions.append(controls);card.append(details,actions);return card;
 }
 function rpc(action, payload) {
   return atharApi('/rest/v1/rpc/athar_pin_' + action, {method:'POST', body:JSON.stringify(payload)});
@@ -89,11 +97,17 @@ login.onsubmit = async event => {
     setupKey = null;
     configureForm();
     login.reset();
-    const rows = await rpc('requests',{session_key:token});
+    const {requests:rows, feedback:ratings} = await rpc('dashboard',{session_key:token});
+    showRatings(ratings);
     allRows = rows; filter.value = "الكل"; refresh();
     notice.textContent = '';
     panel.hidden = false;
     login.hidden = true;
+    const target = document.getElementById(location.hash.slice(1));
+    if (target?.matches(".request-card")) {
+      target.querySelector("details").open = true;
+      target.scrollIntoView({block:"center"});
+    }
     expiry = setTimeout(() => { closePanel(); notice.textContent = 'انتهت الجلسة.'; }, 30*60*1000);
   } catch { closePanel(); notice.textContent = 'تعذر فتح اللوحة. حاولي الدخول مجددًا.'; }
   finally { button.disabled = false; }
@@ -105,3 +119,78 @@ document.querySelector('#logout').onclick = async () => {
   try { await rpc('logout',{session_key:previous}); }
   catch { notice.textContent = 'أُغلقت الجلسة على هذا الجهاز.'; }
 };
+
+const feedback = document.querySelector('#feedback');
+const summary = document.querySelector('#summary');
+const report = document.querySelector('#report');
+const dateFormat = new Intl.DateTimeFormat('ar-SA-u-ca-gregory', {
+  timeZone:'Asia/Riyadh', dateStyle:'medium', timeStyle:'short'
+});
+function code(row) {
+  return 'ATH-' + String(row.request_no).padStart(4,'0');
+}
+function requestLabel(row) {
+  return [code(row),row.stage,dateFormat.format(new Date(row.created_at))].join(' • ');
+}
+function addText(parent,tag,value) {
+  const element = document.createElement(tag);
+  element.textContent = value;
+  parent.append(element);
+}
+function showRatings(rows) {
+  summary.replaceChildren();
+  if (!rows.length) {
+    addText(summary,'p','لا توجد تقييمات حتى الآن.');
+    return;
+  }
+  for (const program of new Set(rows.map(row => row.program))) {
+    const group = rows.filter(row => row.program === program);
+    const percentage = predicate => Math.round(100 * group.filter(predicate).length / group.length) + '٪';
+    addText(summary,'h3',program + ' · عدد التقييمات ' + group.length);
+    addText(summary,'p','الرضا (٤ أو ٥ من ٥) ' + percentage(row => row.satisfaction >= 4));
+    addText(summary,'p','متوسط السهولة ' + (group.reduce((sum,row)=>sum+row.ease,0)/group.length).toFixed(1) + ' من ٥');
+    addText(summary,'p','أفدن بتوفير الوقت والجهد ولو قليلًا ' + percentage(row => row.saving > 0));
+    addText(summary,'p','أجبن بنعم عن تحسّن الجودة ' + percentage(row => row.quality === 'نعم'));
+    const timed = group.filter(row=>row.previous_minutes && row.current_minutes);
+    if (timed.length) {
+      const mean = field => (timed.reduce((total,row)=>total+row[field],0)/timed.length).toFixed(1);
+      addText(summary,'p','متوسط الدقائق حسب تقدير المشاركات ('+timed.length+') قبل الاستخدام '+mean('previous_minutes')+' وبعده '+mean('current_minutes'));
+    }
+    addText(summary,'h4','مقترحات التحسين');
+    const comments = group.map(row=>row.suggestion?.trim()).filter(Boolean);
+    for (const comment of comments) addText(summary,'p',comment);
+    if (!comments.length) addText(summary,'p','لا توجد مقترحات.');
+  }
+}
+document.querySelector('#impact').onclick = () => {
+  feedback.hidden = !feedback.hidden;
+  if (!feedback.hidden) feedback.scrollIntoView({block:'start'});
+};
+async function printReport(isImpact) {
+  if (!token) return;
+  const header = new Image();
+  header.src = 'assets/report-header.png';
+  try { await header.decode(); }
+  catch { notice.textContent = 'تعذر تحميل ترويسة المدرسة. حاولي مجددًا.'; return; }
+  if (!token) return;
+  report.replaceChildren(header);
+  addText(report,'h2',isImpact ? 'أثر رقمي | قياس الأثر ورضا المستفيدات' : 'أثر رقمي | تقرير الطلبات');
+  addText(report,'p','تاريخ الإصدار بتوقيت الرياض ' + dateFormat.format(new Date()));
+  if (isImpact) {
+    report.append(summary.cloneNode(true));
+  } else {
+    const rows = allRows.filter(row=>filter.value==='الكل'||row.status===filter.value);
+    addText(report,'p','الحالة المختارة '+filter.value+' • عدد الطلبات '+rows.length);
+    for (const row of rows) {
+      const article = document.createElement('article');
+      addText(article,'strong',requestLabel(row)+' • '+row.status);
+      if (!row.description.startsWith(row.title)) addText(article,'h3',row.title);
+      addText(article,'p',row.description);
+      report.append(article);
+    }
+  }
+  window.print();
+}
+window.addEventListener('afterprint',()=>report.replaceChildren());
+document.querySelector('#export').onclick = () => printReport(false);
+document.querySelector('#print-impact').onclick = () => printReport(true);

@@ -47,6 +47,9 @@ function renderRequest(row) {
  description.textContent = row.description;
  full.append(toggle, description);
  details.append(meta, full);
+ const attachment=document.createElement('button');attachment.type='button';attachment.className='request-action';attachment.textContent='📎 المرفق (إن وجد)';
+ attachment.onclick=async()=>{attachment.disabled=true;try{const current=token;const f=await rpc('attachment',{session_key:current,request_id:row.id});if(!token||token!==current)return;if(!f){attachment.textContent='لا يوجد مرفق';return;}const bytes=Uint8Array.from(atob(f.data),c=>c.charCodeAt(0));const url=URL.createObjectURL(new Blob([bytes],{type:f.mime}));const link=document.createElement('a');link.href=url;link.download=code(row)+'.'+({'image/jpeg':'jpg','image/png':'png','application/pdf':'pdf'}[f.mime]);link.click();setTimeout(()=>URL.revokeObjectURL(url),60000);}catch{notice.textContent='تعذر تحميل المرفق.';}finally{attachment.disabled=false;}};
+ details.append(attachment);
  const actions=document.createElement('div');actions.className='request-actions';
  const badge=document.createElement('strong');badge.className='request-status';badge.textContent=row.status||'جديد';actions.append(badge);
  const controls=document.createElement('div');controls.className='request-controls';

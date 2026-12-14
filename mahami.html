@@ -50,7 +50,7 @@ main>p:last-child{margin:19px 2px 0;line-height:1.7}
 <script>
 const states=['جديدة','تحتاج استكمالًا','قيد المراجعة','معتمدة'],tasks=[
 ['تقرير المناوبة الأسبوعي','15 ديسمبر','أرفقي تقرير المناوبة بعد إضافة تاريخ الأسبوع.',1,'ينقص التقرير تاريخ بداية الأسبوع.'],
-['شواهد النشاط المدرسي','17 ديسمبر','أرفقي ملفًا واحدًا يضم شواهد النشاط.',0,''],
+['شواهد النشاط المدرسي','17 ديسمبر','أرفقي الشاهد التجريبي للنشاط المدرسي.',0,''],
 ['حصر الاحتياجات المكتبية','20 ديسمبر','أرفقي قائمة المستلزمات والكميات.',2,''],
 ['سجل تسليم الكتب','10 ديسمبر','أرفقي نسخة من سجل التسليم.',3,'']];
 const groups=[tasks,[
@@ -98,6 +98,6 @@ function create(){
  form.elements.schoolChoice.value=String(school)
 }
 function detail(i){let t=visible()[i],s=t[3],review=admin&&s===2,send=!admin&&s<2
-openForm('<h2>'+esc(t[0])+'</h2><p>'+esc(t[2])+'</p>'+(s===1?'<p class="s1">ملاحظة مُسنِدة المهمة — '+esc(t[4])+'</p>':'')+(send?'<label><input type="checkbox" required style="width:auto;display:inline"> إرفاق ملف تجريبي باسم «الشاهد.pdf»</label><button class="primary">إرسال للمراجعة</button>':s>=2?'<p>المرفق التجريبي — الشاهد.pdf</p>':'')+(review?'<label>سبب الإعادة عند طلب الاستكمال<textarea required maxlength="200"></textarea></label><button class="primary" formnovalidate value="ok">اعتماد</button><button value="back">طلب استكمال</button>':''),e=>{if(send)t[3]=2;else if(review){if(e.submitter.value==='ok')t[3]=3;else{t[4]=form.querySelector('textarea').value.trim();if(!t[4])return;t[3]=1}}finish('حالة المهمة الآن — '+states[t[3]])})}
+openForm('<h2>'+esc(t[0])+'</h2><p>'+esc(t[2])+'</p>'+(s===1?'<p class="s1">ملاحظة مُسنِدة المهمة — '+esc(t[4])+'</p>':'')+(send?'<label><input type="checkbox" required style="width:auto;display:inline"> إرفاق الشاهد التجريبي</label><button class="primary">إرسال للمراجعة</button>':s>=2?t[0]!=='شواهد النشاط المدرسي'?'<p>مرفق تجريبي</p>':'<details><summary style="cursor:pointer;color:#12655d">عرض الشاهد التجريبي</summary><p>النشاط المدرسي — أسبوع القراءة<br>الشاهد — ملخص جلسة قراءة جماعية في مكتبة المدرسة.</p></details>':'')+(review?'<label>سبب الإعادة عند طلب الاستكمال<textarea required maxlength="200"></textarea></label><button class="primary" formnovalidate value="ok">اعتماد</button><button value="back">طلب استكمال</button>':''),e=>{if(send)t[3]=2;else if(review){if(e.submitter.value==='ok')t[3]=3;else{t[4]=form.querySelector('textarea').value.trim();if(!t[4])return;t[3]=1}}finish('حالة المهمة الآن — '+states[t[3]])})}
 render()
 </script></html>

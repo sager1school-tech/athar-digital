@@ -40,17 +40,17 @@ async function api(path,data){
 }
 function run(fn){say('');return fn().catch(e=>say(e.message))}
 function submit(path,done){let f=document.querySelector('form');f.onsubmit=e=>{e.preventDefault();run(async()=>{let b=f.querySelector('button');b.disabled=true;try{let data=new FormData(f);if(data.get('file')?.size>5242880)throw Error('حجم الملف يتجاوز ٥ ميغابايت.');await done(await api(path,data))}finally{b.disabled=false}})}}
-const file='<label><input style="display:inline;width:auto" type="checkbox" name="file" checked> إرفاق شاهد تجريبي</label>'
+const file='<label><input style="display:inline;width:auto" type="checkbox" name="file" checked> إرفاق الشاهد التجريبي</label>'
 function create(){say('');app.innerHTML='<form><h2>إنشاء رابط استلام</h2><label>عنوان المتطلب<input name="title" required maxlength="90" placeholder="مثال: شواهد النشاط المدرسي"></label><label>الجهة المستلمة<input name="unit" required maxlength="70" placeholder="مثال: الإدارة المدرسية"></label><label>البيانات أو النماذج المطلوبة<textarea required name="instructions" rows="3" maxlength="900"></textarea></label><small>هذا الرابط يعمل داخل التجربة فقط.</small><br><button>إنشاء الرابط</button> <button type="button" class="light" onclick="run(home)">إلغاء</button></form>';submit('create',async({id})=>{await home();say('تم إنشاء الرابط. افتحي نموذج الإرسال لتجربته.',true)})}
-async function home(){intro.textContent='أنشئي رابطًا لكل متطلب، ثم افتحي الوارد لاسترجاع البيانات والملفات.';const rows=await api('links');app.innerHTML='<div class="row"><h2>روابط الاستلام</h2><button onclick="create()">＋ إنشاء رابط</button></div>'+(rows.map(x=>'<article><h2>'+safe(x.title)+'</h2><small>'+safe(x.unit)+'</small><div class="actions"><a class="light" href="#/send/'+x.id+'">نموذج الإرسال</a><a class="light" href="#/inbox/'+x.id+'">الوارد</a></div><div hidden id="share'+x.id+'"><input readonly aria-label="رابط الإرسال" dir="ltr" onclick="this.select()"></div></article>').join('')||'<article><h2>ابدئي بأول متطلب</h2><p>مثل جمع النماذج الإدارية أو استلام شواهد الأنشطة.</p></article>') }
+async function home(){intro.textContent='جرّبي رابط شواهد النشاط المدرسي أو أنشئي رابطًا تجريبيًا لمتطلب آخر.';const rows=await api('links');app.innerHTML='<div class="row"><h2>روابط الاستلام</h2><button onclick="create()">＋ إنشاء رابط</button></div>'+(rows.map(x=>'<article><h2>'+safe(x.title)+'</h2><small>'+safe(x.unit)+'</small><div class="actions"><a class="light" href="#/send/'+x.id+'">فتح رابط الإرسال</a><a class="light" href="#/inbox/'+x.id+'">الوارد</a></div><div hidden id="share'+x.id+'"><input readonly aria-label="رابط الإرسال" dir="ltr" onclick="this.select()"></div></article>').join('')||'<article><h2>ابدئي بأول متطلب</h2><p>مثل جمع النماذج الإدارية أو استلام شواهد الأنشطة.</p></article>') }
 const states={new:'بانتظار المراجعة',missing:'بانتظار الاستكمال',returned:'استُلم الاستكمال',done:'مكتمل'}
 function responseCard(formId,row){
  const key=formId+'/'+row.id
  let content='<article><div class="row"><h2>'+safe(row.ref)+'</h2><b>'+states[row.state||'new']+'</b></div><small>'+date(row.time)+' · '+row.code+'</small><p>'+safe(row.note)+'</p>'
- if(row.name)content+='<small>مرفق تجريبي</small>'
+ if(row.name)content+=formId!=='example'?'<small>مرفق تجريبي</small>':'<details class="sample"><summary style="cursor:pointer;color:#12655d">عرض الشاهد التجريبي</summary><p>النشاط المدرسي — أسبوع القراءة<br>الشاهد — ملخص جلسة قراءة جماعية في مكتبة المدرسة.</p></details>'
  for(const part of row.parts||[]){
   content+='<article><b>المطلوب استكماله</b><p>'+safe(part.request)+'</p><small>'+date(part.time)+'</small><p>'+safe(part.note)+'</p>'
-  if(part.name)content+='<small>مرفق تجريبي</small>'
+  if(part.name)content+=formId!=='example'?'<small>مرفق تجريبي</small>':'<details class="sample"><summary style="cursor:pointer;color:#12655d">عرض الشاهد التجريبي</summary><p>النشاط المدرسي — أسبوع القراءة<br>الشاهد — ملخص جلسة قراءة جماعية في مكتبة المدرسة.</p></details>'
   content+='</article>'
  }
  if(row.state==='missing'){

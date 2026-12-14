@@ -1,0 +1,20 @@
+#workArea,#workBox,#workMsg{font:400 16px/1.7 Plex,Arial,sans-serif;color:#193948;text-align:right;overflow-wrap:anywhere}
+#workArea,#workMsg{max-width:810px;margin:12px auto}
+#workArea .work-row,#workBox .work-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:9px;margin:14px 0}
+:is(#workArea,#workBox) :is(p,h2,h3,small){margin:7px 0;line-height:1.65;white-space:pre-wrap}
+:is(#workArea,#workBox) :is(h2,h3){font-size:20px}
+:is(#workArea,#workBox) :is(input,textarea,select){font:inherit;color:#15394a;width:100%;max-width:100%;display:block;border:1px solid #a8c7c6;border-radius:9px;background:#fafcfc;padding:10px;margin:5px 0 12px}
+:is(#workArea,#workBox) a{background:transparent;color:#135b62;text-decoration:underline;font-weight:600;display:inline-block;margin:8px 0;padding:0}
+:is(#workArea,#workBox) button{font:600 15px/1.5 Plex,Arial,sans-serif;padding:10px 14px;min-height:44px;cursor:pointer;border-radius:10px;border:1px solid transparent;background:#106863;color:white}
+:is(#workArea,#workBox) .wk-light{color:#175557;background:#e2f1ee}
+:is(#workArea,#workBox) button:disabled{opacity:.55}
+#workBox{background:white;border:0;border-radius:18px;width:min(92%,540px);padding:20px;max-height:90dvh;margin:auto}
+#workBox::backdrop{background:#0c3444bb}
+#schoolAdmin>summary{cursor:pointer;padding:12px;background:#194853;border-radius:10px;text-align:center;color:white;font-weight:700}
+#schoolAdmin{margin:0 0 14px}
+.work-card{background:white;border:1px solid #d3e5e2;border-radius:16px;padding:17px;margin:14px 0;box-shadow:0 5px 16px #173a4706}
+.work-card .work-card{background:#f7faf9}
+#workArea .work-row button{flex-grow:1}
+#workArea>.work-row:first-child button{flex-grow:0}
+#workMsg:not(:empty){background:white;border:1px solid #cbdbda;padding:10px;border-radius:9px;scroll-margin-top:95px}
+#schoolAdmin{scroll-margin-top:95px}

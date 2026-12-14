@@ -1,5 +1,5 @@
-<!doctype html><html dir="rtl" lang="ar"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>مَهامي | نموذج تجريبي</title>
-<style>
+<!doctype html><html dir="rtl" lang="ar"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>مَهامي | الأعمال المدرسية</title>
+<meta name="referrer" content="no-referrer"><style>
 @font-face{font-family:Plex;src:url(assets/plex-400.woff2);font-weight:400;font-display:swap}
 @font-face{font-family:Plex;src:url(assets/plex-500.woff2);font-weight:500;font-display:swap}
 @font-face{font-family:Plex;src:url(assets/plex-600.woff2);font-weight:600;font-display:swap}
@@ -39,65 +39,5 @@ dialog p{margin:12px 0;font-size:15px;overflow-wrap:anywhere}label{display:block
 main>p:last-child{margin:19px 2px 0;line-height:1.7}
 @media(max-width:360px){main{padding-inline:12px}header{margin-inline:-12px;gap:8px;padding:12px}header div{padding-inline-start:9px}h1{font-size:14px}aside div{font-size:12px}article{padding:12px}article b{font-size:15px}section{padding:15px}.options{gap:7px}}
 @media(min-width:650px){header{justify-content:flex-start}header h1{font-size:18px}header img{width:102px}section{padding:22px 28px}#role{min-width:180px}}
-</style><a href="./#harvest" style="display:block;text-align:center;color:#165451;background:#e4f2ef;padding:10px;font-size:14px;font-weight:600;text-decoration:none">العودة إلى التجربتين في أثر رقمي</a><main>
-<header><img src="assets/school-logo.png" alt="شعار المدرسة"><div><h1>الأولى الابتدائية للبنات بساجر والروضة الثانية الملحقة بها</h1><p>صاحبة الفكرة <b>البندري النفيعي</b></p></div></header>
-<div class="options"><div id="schools" role="group" aria-label="القسم"><button onclick="choose(0)">الابتدائية</button><button onclick="choose(1)">الروضة</button></div>
-<select id="role" aria-label="تجربة الدور الوظيفي" onchange="actor=Number(this.value);switchTo(0)"><option value="0">المديرة</option><option value="1">الوكيلة</option><option value="2">الإدارية</option><option value="3">المعلمة</option></select></div><nav><button onclick="switchTo(0)">مهامي الواردة</button><button onclick="switchTo(1)">مهام أسندتُها</button></nav>
-<section id="hero"></section><div class="row"><h2 id="heading"></h2><select aria-label="تصفية المهام" id="filter" onchange="render()"><option value="-1">الكل</option></select></div>
-<div id="notice" role="status"></div><div id="cards"></div>
-<p>للتجربة فقط، تمثّل كل فئة موظفة واحدة. المرفقات افتراضية وتعود البيانات لحالتها الأصلية عند تحديث الصفحة.</p></main>
-<dialog id="box"><form id="form"></form></dialog>
-<script>
-const states=['جديدة','تحتاج استكمالًا','قيد المراجعة','معتمدة'],tasks=[
-['تقرير المناوبة الأسبوعي','15 ديسمبر','أرفقي تقرير المناوبة بعد إضافة تاريخ الأسبوع.',1,'ينقص التقرير تاريخ بداية الأسبوع.'],
-['شواهد النشاط المدرسي','17 ديسمبر','أرفقي الشاهد التجريبي للنشاط المدرسي.',0,''],
-['حصر الاحتياجات المكتبية','20 ديسمبر','أرفقي قائمة المستلزمات والكميات.',2,''],
-['سجل تسليم الكتب','10 ديسمبر','أرفقي نسخة من سجل التسليم.',3,'']];
-const groups=[tasks,[
-['شواهد الأركان التعليمية','16 ديسمبر','أرفقي شواهد تجهيز الأركان دون صور الأطفال.',0,''],
-['خطة الوحدة الأسبوعية','18 ديسمبر','أرفقي خطة الوحدة للروضة.',2,''],
-['حصر أدوات اللعب','12 ديسمبر','أرفقي قائمة الأدوات المتاحة.',3,'']
-]];
-let actor=2;document.getElementById("role").value="2";
-const roles=['المديرة','الوكيلة','الإدارية','المعلمة'];
-groups.forEach(group=>{
-  const templates=group.slice();
-  group.length=0;
-  templates.forEach((item,i)=>group.push([...item,0,1+i%3]));
-  group.push(['مراجعة خطة القسم','19 ديسمبر','راجعي خطة القسم وأرفقي ملاحظاتكِ.',0,'',1,0]);
-  group.push(['تقرير المتابعة','22 ديسمبر','أرفقي ملخص الأعمال المنجزة.',0,'',2,1]);
-  group.push(['حصر الوسائل التعليمية','23 ديسمبر','أرفقي قائمة الوسائل المتاحة.',0,'',3,2]);
-});
-function visible(){return groups[school].filter(t=>t[admin?5:6]===actor)}
-let school=0;
-function choose(n){school=n;filter.value=-1;notice.textContent='';render()}
-let admin=0;states.forEach((s,i)=>filter.add(new Option(s,i)));
-const esc=v=>v.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
-function switchTo(n){admin=n;filter.value=-1;notice.textContent='';render()}
-function render(){
-const tasks=visible()
-document.querySelectorAll('#schools button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===school)))
-document.querySelectorAll('nav button').forEach((b,i)=>b.className=i===admin?'on':'')
-let counts=states.map((_,i)=>tasks.filter(t=>t[3]===i).length)
-hero.innerHTML='<div class="row"><div><small>أثر رقمي　/　نسخة تجريبية</small><h2>مَهامي</h2></div><button onclick="create()">＋ إضافة مهمة</button></div><aside>'+['الجديدة','للاستكمال','للمراجعة','المعتمدة'].map((s,i)=>'<div><b>'+counts[i]+'</b>'+s+'</div>').join('')+'</aside>'
-heading.textContent=admin?'متابعة المستهدفات':'قائمة المهام'
-cards.innerHTML=tasks.map(([title,date,desc,s,note,from,to],i)=>+filter.value!==-1&&+filter.value!==s?'':'<article><div><span class="s'+s+'">'+states[s]+'</span><b>'+esc(title)+'</b><small>'+(admin?'إلى '+roles[to]:'من '+roles[from])+'　·　التسليم '+esc(date)+'</small></div><button class="'+((admin?s===2:s<2)?'primary':'')+'" onclick="detail('+i+')">'+(admin?(s===2?'مراجعة':'التفاصيل'):['تسليم','استكمال','التفاصيل','عرض'][s])+'</button></article>').join('')||'<p>لا توجد مهام بهذه الحالة.</p>'}
-function openForm(html,fn){form.innerHTML=html+'<button type="button" onclick="box.close()">إغلاق</button>';form.onsubmit=e=>{e.preventDefault();fn(e)};box.showModal()}
-function finish(msg){box.close();filter.value=-1;notice.textContent=msg;render()}
-function create(){
- const choices=roles.map((name,i)=>i===actor?'':'<option value="'+i+'">'+name+'</option>').join('');
- openForm('<h2>إضافة مهمة</h2><p>بصفتكِ '+roles[actor]+'</p><label>القسم<select name="schoolChoice"><option value="0">الابتدائية</option><option value="1">الروضة</option></select></label><label>المستهدفات<select name="target" required><option value="">اختاري المستهدفات</option>'+choices+'<option value="all">جميع الأدوار الأخرى في القسم</option></select></label><label>اسم المهمة<input required maxlength="65" pattern=".*\\S.*"></label><label>موعد التسليم<input type="date" required></label><label>وصف المطلوب<textarea required maxlength="300"></textarea></label><button class="primary">إسناد المهمة</button>',()=>{
-  school=Number(form.elements.schoolChoice.value);
-  const target=form.elements.target.value;
-  const fields=Array.from(form.querySelectorAll('input,textarea'),e=>e.value.trim());
-  if(!fields[2]){form.querySelector('textarea').value='';form.reportValidity();return}
-  const recipients=roles.map((_,i)=>i).filter(i=>i!==actor&&(target==='all'||Number(target)===i));
-  groups[school].unshift(...recipients.map(i=>[...fields,0,'',actor,i]));
-  admin=1;finish('أُسندت المهمة في النموذج. اختاري دور المستهدفة لعرضها في مهامها الواردة.');
- });
- form.elements.schoolChoice.value=String(school)
-}
-function detail(i){let t=visible()[i],s=t[3],review=admin&&s===2,send=!admin&&s<2
-openForm('<h2>'+esc(t[0])+'</h2><p>'+esc(t[2])+'</p>'+(s===1?'<p class="s1">ملاحظة مُسنِدة المهمة — '+esc(t[4])+'</p>':'')+(send?'<label><input type="checkbox" required style="width:auto;display:inline"> إرفاق الشاهد التجريبي</label><button class="primary">إرسال للمراجعة</button>':s>=2?t[0]!=='شواهد النشاط المدرسي'?'<p>مرفق تجريبي</p>':'<details><summary style="cursor:pointer;color:#12655d">عرض الشاهد التجريبي</summary><p>النشاط المدرسي — أسبوع القراءة<br>الشاهد — ملخص جلسة قراءة جماعية في مكتبة المدرسة.</p></details>':'')+(review?'<label>سبب الإعادة عند طلب الاستكمال<textarea required maxlength="200"></textarea></label><button class="primary" formnovalidate value="ok">اعتماد</button><button value="back">طلب استكمال</button>':''),e=>{if(send)t[3]=2;else if(review){if(e.submitter.value==='ok')t[3]=3;else{t[4]=form.querySelector('textarea').value.trim();if(!t[4])return;t[3]=1}}finish('حالة المهمة الآن — '+states[t[3]])})}
-render()
-</script></html>
+</style><a href="./#harvest" style="display:block;text-align:center;color:#165451;background:#e4f2ef;padding:10px;font-size:14px;font-weight:600;text-decoration:none">العودة إلى أثر رقمي</a><main>
+<header><img src="assets/school-logo.png" alt="شعار المدرسة"><div><h1>الأولى الابتدائية للبنات بساجر والروضة الثانية الملحقة بها</h1><p>صاحبة الفكرة <b>البندري النفيعي</b></p></div></header><section id="tasksPage"><small>أثر رقمي　/　الأعمال المدرسية</small><h2>مَهامي</h2></section><link rel="stylesheet" href="work.css"><div id="workMsg" role="status"></div><div id="workArea"></div></main><dialog id="workBox"></dialog><script src="api.js"></script><script src="school.js?v=live1"></script></html>

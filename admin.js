@@ -7,6 +7,7 @@ let expiry;
 
 function closePanel() {
   token = undefined;
+  hideComparison();
   clearTimeout(expiry);
   requests.replaceChildren();
   allRows = [];
@@ -106,6 +107,7 @@ login.onsubmit = async event => {
     notice.textContent = '';
     panel.hidden = false;
     login.hidden = true;
+    if (location.hash === "#comparison") openComparison();
     const target = document.getElementById(location.hash.slice(1));
     if (target?.matches(".request-card")) {
       target.querySelector("details").open = true;
@@ -197,3 +199,45 @@ async function printReport(isImpact) {
 window.addEventListener('afterprint',()=>report.replaceChildren());
 document.querySelector('#export').onclick = () => printReport(false);
 document.querySelector('#print-impact').onclick = () => printReport(true);
+
+const comparisonView = document.querySelector('#comparison');
+const docView = document.querySelector('#document-view');
+const showDoc = document.querySelector('#open-comparison');
+const printDoc = document.querySelector('#print-comparison');
+function hideComparison() {
+  comparisonView.hidden = true;
+  docView.replaceChildren();
+}
+async function openComparison() {
+  const current = token;
+  if (!current || showDoc.disabled) return;
+  if (!comparisonView.hidden) {
+    comparisonView.scrollIntoView({block:'center'});
+    return;
+  }
+  showDoc.disabled = true;
+  try {
+    const result = await rpc('comparison', {session_key:current});
+    if (token !== current) return;
+    if (!result?.html) throw new Error();
+    const frame = document.createElement('iframe');
+    frame.title = 'مقارنة الفكرة والتطوير والتوقيعات';
+    frame.setAttribute('sandbox','allow-same-origin allow-modals');
+    frame.style.cssText='width:100%;height:75vh;border:0;margin-top:12px;background:white';
+    printDoc.disabled = true;
+    frame.onload = () => { printDoc.disabled = false; };
+    frame.srcdoc = result.html;
+    docView.replaceChildren(frame);
+    comparisonView.hidden = false;
+    comparisonView.style.scrollMarginTop='100px';
+    comparisonView.scrollIntoView();
+  } catch {
+    if (token === current) notice.textContent='تعذر فتح المقارنة. أعيدي تسجيل الدخول وحاولي مجددًا.';
+  } finally { showDoc.disabled = false; }
+}
+showDoc.onclick = openComparison;
+document.querySelector('#close-comparison').onclick = hideComparison;
+printDoc.onclick = () => {
+  const win = docView.firstElementChild?.contentWindow;
+  if (token && win) win.print();
+};
